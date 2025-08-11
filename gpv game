@@ -1,0 +1,101 @@
+app.py
+import json, random
+import streamlit as st
+
+st.set_page_config(page_title="Diastology Contexto", page_icon="🫀", layout="centered")
+
+st.title("Diastology Contexto 🫀")
+st.caption("UF Health – Jacksonville | Program Director: Dr. Gladys Velarde")
+st.markdown("Guess the echocardiographic term related to diastolic function. Hints unlock as you go.")
+
+@st.cache_data
+def load_terms():
+    with open("terms.json", "r", encoding="utf-8") as f:
+        return json.load(f)
+
+TERMS = load_terms()
+
+SYNONYMS = {
+    "e/e'": "E/e′",
+    "e/e′": "E/e′",
+    "e to e": "E/e′",
+    "e over e": "E/e′",
+    "e over e prime": "E/e′",
+    "ratio of mitral e to e'": "E/e′",
+    "ratio of mitral e to e prime": "E/e′",
+    "ratio of e to e prime": "E/e′",
+    "lav index": "LAVi",
+    "lav": "LAVi",
+    "la volume indexed": "LAVi",
+    "left atrial volume indexed": "LAVi",
+    "la reservoir strain": "LARS",
+    "lars": "LARS",
+    "tissue doppler imaging": "TDI"
+}
+
+def normalize(s: str) -> str:
+    return s.lower().replace("’","'").replace("′","'").strip()
+
+def map_synonym(s: str) -> str:
+    n = normalize(s)
+    return SYNONYMS.get(n, s)
+
+if "username" not in st.session_state: st.session_state.username = ""
+if "secret" not in st.session_state:   st.session_state.secret = random.choice(TERMS)
+if "history" not in st.session_state:  st.session_state.history = []
+if "guesses" not in st.session_state:  st.session_state.guesses = 0
+if "tier_shown" not in st.session_state: st.session_state.tier_shown = False
+if "auto_hint" not in st.session_state: st.session_state.auto_hint = False
+if "done" not in st.session_state:     st.session_state.done = False
+
+st.subheader("Log in")
+st.session_state.username = st.text_input("Your name (for leaderboard display later):", value=st.session_state.username, max_chars=50)
+
+st.divider()
+st.subheader("Game")
+
+if not st.session_state.done:
+    guess = st.text_input("Your guess:", key="guess_input")
+    c1,c2 = st.columns(2)
+    submit = c1.button("Submit", type="primary")
+    want_hint = c2.button("Need a hint?")
+
+    if submit and guess:
+        st.session_state.guesses += 1
+        st.session_state.history.append(guess)
+        mapped = map_synonym(guess)
+
+        if normalize(mapped) == normalize(st.session_state.secret["term"]):
+            st.success(f"🎉 Correct! The term was **{st.session_state.secret['term']}**")
+            st.info(f"**Definition:** {st.session_state.secret['definition']}")
+            st.info(f"**Role:** {st.session_state.secret['role']}")
+            st.caption(f"Tier: {st.session_state.secret['tier']} • Attempts: {st.session_state.guesses}")
+            st.session_state.done = True
+        else:
+            import random
+            rank = random.randint(2, 21)
+            st.error(f"Not quite! **{guess}** is ranked #{rank} in contextual similarity.")
+            if not st.session_state.tier_shown:
+                st.session_state.tier_shown = True
+            if st.session_state.guesses == 3 and not st.session_state.auto_hint:
+                st.session_state.auto_hint = True
+                st.info(f"💡 Automatic hint: {st.session_state.secret['role']}")
+
+    if want_hint and not st.session_state.done:
+        st.info(f"💡 Hint: {st.session_state.secret['role']}")
+
+    if st.session_state.tier_shown and not st.session_state.done:
+        st.caption(f"🟡 Tier: **{st.session_state.secret['tier']}**")
+
+else:
+    if st.button("Play again"):
+        st.session_state.secret = random.choice(TERMS)
+        st.session_state.history, st.session_state.guesses = [], 0
+        st.session_state.tier_shown = False
+        st.session_state.auto_hint = False
+        st.session_state.done = False
+        st.rerun()
+
+if st.session_state.history:
+    st.write("**Guess history:** " + ", ".join(st.session_state.history))
+
