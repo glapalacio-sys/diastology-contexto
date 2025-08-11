@@ -1,0 +1,45 @@
+[
+  {
+    "term": "E/e′",
+    "tier": "Intermediate",
+    "definition": "The ratio of peak early diastolic transmitral flow velocity (E) to early diastolic mitral annular velocity (e′).",
+    "role": "Used to estimate left ventricular filling pressures."
+  },
+  {
+    "term": "LAVi",
+    "tier": "Intermediate",
+    "definition": "Left atrial volume indexed to body surface area.",
+    "role": "Marker of chronic elevation of LV filling pressures."
+  },
+  {
+    "term": "LA Reservoir Strain",
+    "tier": "Advanced",
+    "definition": "Speckle tracking-derived measure of left atrial deformation during ventricular systole.",
+    "role": "Reflects left atrial compliance and function; reduced in diastolic dysfunction."
+  },
+  {
+    "term": "E/A Ratio",
+    "tier": "Beginner",
+    "definition": "Ratio of early (E) to late (A) diastolic transmitral velocities.",
+    "role": "Basic Doppler index for diastolic function classification."
+  },
+  {
+    "term": "IVRT",
+    "tier": "Intermediate",
+    "definition": "Time interval between aortic valve closure and mitral valve opening.",
+    "role": "Prolonged in impaired relaxation; shortened in restrictive filling."
+  },
+  {
+    "term": "DT",
+    "tier": "Beginner",
+    "definition": "Deceleration time of early mitral inflow.",
+    "role": "Shortened in restrictive physiology; prolonged in impaired relaxation."
+  },
+  {
+    "term": "TDI",
+    "tier": "Beginner",
+    "definition": "Tissue Doppler Imaging.",
+    "role": "Used to measure e′ velocity for diastolic function assessment."
+  }
+]
+terms.json
